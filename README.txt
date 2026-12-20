@@ -1,25 +1,26 @@
-MIXFORM — CHARACTER ATELIER
+MIXFORM — CHARACTER ATELIER v1.1.0
 
-A standalone, responsive character creator web app.
+A standalone, responsive character creator web app with Bubu and Dudu included as featured editable bear presets.
 
 HOW TO USE
 1. Extract the ZIP file.
-2. Open index.html in a modern browser (Chrome, Edge, Firefox, or Safari).
-3. Choose an art style and customize the character using the right-side editor.
-4. Save characters to keep them in this browser.
-5. Export a PNG image, SVG artwork, or portable .mixform.json character file.
+2. Open characterverse/index.html in a modern browser.
+3. Choose Bubu or Dudu under Featured Characters to customize that bear individually.
+4. Choose “See them together” to view the original Bubu & Dudu duo artwork.
+5. Customize art style, fur color, expression, outfit, accessories, and background.
+6. Save characters in this browser or export PNG/SVG/JSON files.
 
 FEATURES
+- Bubu (white bear) and Dudu (brown bear) editable character presets.
+- Original transparent Bubu & Dudu duo artwork included for the together preview.
 - Six art styles: Kawaii, Anime, Pixel, Fantasy, Comic, and Minimal.
-- Skin tone, eyes, facial expression, hairstyle, hair color, outfit, outfit color, accessories, and scene backgrounds.
-- Live preview with bounce, wave, and spin poses.
-- Save, load, duplicate, reset, and gallery.
-- Import and export portable character JSON files.
-- PNG and SVG export.
-- Responsive layout for desktop, tablet, and mobile.
+- Fur/skin tones, eye styles, facial expressions, hairstyles, outfits, colors, and accessories.
+- Save, load, duplicate, reset, gallery, and JSON import/export.
+- PNG export for individual characters and the duo view; SVG export for individual editable characters.
+- Responsive desktop, tablet, and mobile layout.
 
 PRIVACY
 The app runs locally in your browser. Saved characters are stored in browser localStorage. No account or server is required.
 
 NOTE
-For best results, use a modern browser. The app is a standalone front-end prototype and does not require installation or a build step.
+The Bubu and Dudu individual previews are editable vector interpretations inspired by the supplied character artwork. The “See them together” preview uses the original paired transparent artwork.
