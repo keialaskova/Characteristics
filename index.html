@@ -38,7 +38,7 @@
 <main class="layout">
   <aside class="panel left-panel">
     <div class="eyebrow">Featured characters</div>
-    <div class="section-title">Bring Bubu & Dudu into your studio</div>
+    <div class="section-title">Bring Bubu & Dudu into your studio</div><div class="eyebrow" style="margin-top:5px;letter-spacing:.5px;text-transform:none">Original look is preserved until you edit them.</div>
     <div class="character-picker" id="characterPicker">
       <button class="character-pick" data-base="bubu"><span class="avatar">🐼</span><span><strong>Bubu</strong><small>White bear</small></span></button>
       <button class="character-pick" data-base="dudu"><span class="avatar">🐻</span><span><strong>Dudu</strong><small>Brown bear</small></span></button>
@@ -92,7 +92,7 @@
 <div class="modal-backdrop" id="galleryModal"><div class="modal"><div class="modal-head"><div><div class="eyebrow">Your collection</div><h2>Character gallery</h2></div><button class="close-btn" data-close="galleryModal">×</button></div><div class="gallery-grid" id="galleryGrid"></div></div></div>
 <div class="toast" id="toast"></div>
 <script>
-const defaults={name:'Nova',base:'custom',style:'kawaii',skin:'#f2c9a5',hair:'#59415c',hairStyle:'long',eyes:'sparkle',expression:'happy',outfit:'dress',outfitColor:'#a58cf0',accessory:'bow',background:'lavender',personality:'Dreamer',pose:'stand'};
+const defaults={name:'Nova',base:'custom',style:'kawaii',skin:'#f2c9a5',hair:'#59415c',hairStyle:'long',eyes:'sparkle',expression:'happy',outfit:'dress',outfitColor:'#a58cf0',accessory:'bow',background:'lavender',personality:'Dreamer',pose:'stand',originalLook:false};
 let character={...defaults};let saved=[];let activeTab='appearance';
 const $=id=>document.getElementById(id);
 const styleNames={kawaii:'Kawaii',anime:'Anime',pixel:'Pixel',fantasy:'Fantasy',comic:'Comic',minimal:'Minimal'};
@@ -104,60 +104,69 @@ const accessoryOptions=['none','bow','glasses','crown','headphones','halo','flow
 const hairStyles=['none','long','bob','spiky','curly','ponytail','short'];
 function escapeXml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
 const characterPresets={
- bubu:{...defaults,name:'Bubu',base:'bubu',skin:'#fff7f2',hair:'#4b3029',hairStyle:'none',eyes:'sparkle',expression:'happy',outfit:'overalls',outfitColor:'#e88fb0',accessory:'none',personality:'Playful dreamer',background:'lavender'},
- dudu:{...defaults,name:'Dudu',base:'dudu',skin:'#c98e63',hair:'#56382b',hairStyle:'none',eyes:'sparkle',expression:'happy',outfit:'overalls',outfitColor:'#7da7d2',accessory:'none',personality:'Gentle adventurer',background:'peach'},
- duo:{...defaults,name:'Bubu & Dudu',base:'duo',personality:'Best friends',background:'lavender'}
+ bubu:{...defaults,name:'Bubu',base:'bubu',style:'kawaii',skin:'#fff8f4',hair:'#4b3029',hairStyle:'none',eyes:'sparkle',expression:'smile',outfit:'overalls',outfitColor:'#ee9ab6',accessory:'none',personality:'Playful dreamer',background:'lavender',originalLook:true},
+ dudu:{...defaults,name:'Dudu',base:'dudu',style:'kawaii',skin:'#d99c6d',hair:'#56382b',hairStyle:'none',eyes:'sparkle',expression:'smile',outfit:'overalls',outfitColor:'#79a9d3',accessory:'none',personality:'Gentle adventurer',background:'peach',originalLook:true},
+ duo:{...defaults,name:'Bubu & Dudu',base:'duo',style:'kawaii',personality:'Best friends',background:'lavender',originalLook:true}
 };
+character={...characterPresets.bubu};
 function svgBearCharacter(c){
  const bubu=c.base==='bubu';
- const fur=c.skin||(bubu?'#fff7f2':'#c98e63');
- const outline=c.style==='minimal'?'#59483f':(c.style==='pixel'?'#45352f':'#553b33');
- const sw=c.style==='pixel'?7:(c.style==='minimal'?2.5:4);
- const inner=bubu?'#63443b':'#e7b68d';
- const light=bubu?'#fffaf7':'#e8b78e';
- const cloth=c.outfitColor||'#e88fb0';
+ const fur=c.skin||(bubu?'#fff8f4':'#d99c6d');
+ const outline=c.style==='minimal'?'#654b43':'#56372f';
+ const sw=c.style==='pixel'?6:(c.style==='minimal'?2.7:5.5);
+ const inner=bubu?'#68463c':'#edbd95';
+ const shirt=c.outfitColor||(bubu?'#ee9ab6':'#79a9d3');
+ const denim='#4f82b5';
  const pixel=c.style==='pixel';
- let ears=`<g stroke="${outline}" stroke-width="${sw}"><circle cx="112" cy="105" r="43" fill="${fur}"/><circle cx="288" cy="105" r="43" fill="${fur}"/><circle cx="112" cy="105" r="23" fill="${inner}" stroke="none"/><circle cx="288" cy="105" r="23" fill="${inner}" stroke="none"/></g>`;
- let body=`<path d="M126 278 Q200 247 274 278 Q304 328 286 421 Q270 456 200 456 Q130 456 114 421 Q96 328 126 278Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}"/>`;
- let head=`<path d="M91 176 Q91 74 200 72 Q309 74 309 176 Q309 278 200 286 Q91 278 91 176Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}"/>`;
- let arms=`<path d="M128 300 Q83 310 78 364 Q77 390 103 393 Q128 391 140 344" fill="${fur}" stroke="${outline}" stroke-width="${sw}" stroke-linecap="round"/><path d="M272 300 Q317 310 322 364 Q323 390 297 393 Q272 391 260 344" fill="${fur}" stroke="${outline}" stroke-width="${sw}" stroke-linecap="round"/>`;
- let legs=`<path d="M145 412 Q139 463 168 468 Q192 469 195 439 L195 418Z M205 418 L205 439 Q208 469 232 468 Q261 463 255 412Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}"/><path d="M143 451 Q165 464 191 450 M209 450 Q235 464 257 451" fill="none" stroke="${outline}" stroke-width="${sw}" stroke-linecap="round"/>`;
+ // Signature silhouette: oversized rounded-square head, small round ears, compact body and short paws.
+ let ears=`<g stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"><circle cx="112" cy="91" r="31" fill="${fur}"/><circle cx="288" cy="91" r="31" fill="${fur}"/><circle cx="112" cy="91" r="17" fill="${inner}" stroke="none"/><circle cx="288" cy="91" r="17" fill="${inner}" stroke="none"/></g>`;
+ if(bubu) ears=`<g stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"><circle cx="112" cy="91" r="31" fill="#4c3028"/><circle cx="288" cy="91" r="31" fill="#4c3028"/></g>`;
+ let body=`<path d="M135 278 Q200 260 265 278 Q293 300 294 367 L285 422 Q276 448 246 450 L154 450 Q124 448 115 422 L106 367 Q107 300 135 278Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+ let arms=`<path d="M132 321 Q111 326 109 345 Q108 362 122 368 Q136 370 145 350 L151 335Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M268 321 Q289 326 291 345 Q292 362 278 368 Q264 370 255 350 L249 335Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+ let legs=`<path d="M145 416 Q138 448 158 456 Q180 462 193 440 L193 420Z M207 420 L207 440 Q220 462 242 456 Q262 448 255 416Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/>`;
  let outfit='';
- if(c.outfit==='dress') outfit=`<path d="M139 290 Q200 310 261 290 L292 427 Q200 462 108 427Z" fill="${cloth}" stroke="${outline}" stroke-width="${sw}"/><path d="M151 300 Q200 331 249 300" fill="none" stroke="#fff9" stroke-width="6"/>`;
- else if(c.outfit==='hoodie') outfit=`<path d="M133 292 Q200 267 267 292 L286 426 Q200 451 114 426Z" fill="${cloth}" stroke="${outline}" stroke-width="${sw}"/><path d="M159 288 Q200 349 241 288" fill="none" stroke="#fff9" stroke-width="12"/><path d="M188 337 L188 383 M212 337 L212 383" stroke="#fff9" stroke-width="4"/>`;
- else if(c.outfit==='suit') outfit=`<path d="M133 292 Q200 267 267 292 L286 426 L114 426Z" fill="${cloth}" stroke="${outline}" stroke-width="${sw}"/><path d="M174 284 L200 340 L226 284 L214 426 L186 426Z" fill="#fff8f2"/><path d="M200 340 l-10 15 10 15 10-15Z" fill="#e78da9"/>`;
- else if(c.outfit==='overalls') outfit=`<path d="M128 308 Q200 287 272 308 L283 426 Q200 449 117 426Z" fill="#f7e6cf" stroke="${outline}" stroke-width="${sw}"/><path d="M147 302 L164 425 M253 302 L236 425" stroke="${cloth}" stroke-width="22"/><path d="M163 347 Q200 337 237 347 L237 425 L163 425Z" fill="${cloth}" stroke="${outline}" stroke-width="${sw}"/><circle cx="169" cy="321" r="6" fill="#f5d16d"/><circle cx="231" cy="321" r="6" fill="#f5d16d"/><path d="M180 378 Q200 364 220 378" fill="none" stroke="#fff9" stroke-width="5"/>`;
- else if(c.outfit==='robe') outfit=`<path d="M132 290 Q200 269 268 290 L300 431 Q200 457 100 431Z" fill="${cloth}" stroke="${outline}" stroke-width="${sw}"/><path d="M174 288 L200 432 L226 288" fill="none" stroke="#fff9" stroke-width="8"/>`;
- else outfit=`<path d="M133 292 Q200 267 267 292 L284 426 L116 426Z" fill="${cloth}" stroke="${outline}" stroke-width="${sw}"/><path d="M166 296 L234 296" stroke="#fff9" stroke-width="6"/>`;
+ if(c.outfit==='overalls'){
+  outfit=`<path d="M133 296 Q200 280 267 296 L277 360 Q200 374 123 360Z" fill="${shirt}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M128 360 Q200 344 272 360 L284 423 Q200 447 116 423Z" fill="${denim}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M148 303 L164 376 M252 303 L236 376" stroke="${denim}" stroke-width="18" stroke-linecap="round"/><path d="M164 356 Q200 346 236 356 L236 405 Q200 417 164 405Z" fill="#5e91c0" stroke="${outline}" stroke-width="${sw}"/><circle cx="158" cy="315" r="6" fill="#f5cf68" stroke="${outline}" stroke-width="2"/><circle cx="242" cy="315" r="6" fill="#f5cf68" stroke="${outline}" stroke-width="2"/><path d="M184 378 C184 368 198 367 200 377 C202 367 216 368 216 378 C216 389 200 397 200 397 C200 397 184 389 184 378Z" fill="${bubu?'#f2a6bc':'#efb4a8'}"/>`;
+ } else if(c.outfit==='dress') outfit=`<path d="M137 293 Q200 311 263 293 L290 424 Q200 454 110 424Z" fill="${shirt}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M154 303 Q200 330 246 303" fill="none" stroke="#fff9" stroke-width="6"/>`;
+ else if(c.outfit==='hoodie') outfit=`<path d="M132 292 Q200 269 268 292 L286 424 Q200 449 114 424Z" fill="${shirt}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M160 290 Q200 344 240 290" fill="none" stroke="#fff9" stroke-width="11"/><path d="M190 345 L190 385 M210 345 L210 385" stroke="#fff9" stroke-width="4"/>`;
+ else if(c.outfit==='suit') outfit=`<path d="M132 292 Q200 270 268 292 L286 424 L114 424Z" fill="${shirt}" stroke="${outline}" stroke-width="${sw}"/><path d="M174 287 L200 344 L226 287 L214 424 L186 424Z" fill="#fff8f3"/><path d="M200 345 l-10 15 10 15 10-15Z" fill="#e78da9"/>`;
+ else if(c.outfit==='robe') outfit=`<path d="M132 292 Q200 270 268 292 L300 429 Q200 454 100 429Z" fill="${shirt}" stroke="${outline}" stroke-width="${sw}"/><path d="M174 289 L200 430 L226 289" fill="none" stroke="#fff9" stroke-width="8"/>`;
+ else outfit=`<path d="M132 292 Q200 270 268 292 L286 424 L114 424Z" fill="${shirt}" stroke="${outline}" stroke-width="${sw}"/><path d="M164 298 L236 298" stroke="#fff9" stroke-width="6"/>`;
+ let head=`<path d="M80 165 C80 98 124 65 200 59 C276 65 320 98 320 165 L318 215 C314 270 272 291 200 295 C128 291 86 270 82 215Z" fill="${fur}" stroke="${outline}" stroke-width="${sw}" stroke-linejoin="round"/>`;
  let eyes='';
- if(c.eyes==='wink') eyes=`<path d="M137 184 Q158 169 179 184" fill="none" stroke="#4a3028" stroke-width="7" stroke-linecap="round"/><ellipse cx="244" cy="180" rx="12" ry="16" fill="#4a3028"/>`;
- else if(c.eyes==='soft') eyes=`<path d="M137 183 Q158 168 179 183 M221 183 Q242 168 263 183" fill="none" stroke="#4a3028" stroke-width="6" stroke-linecap="round"/>`;
- else if(c.style==='anime') eyes=`<g><ellipse cx="158" cy="181" rx="16" ry="22" fill="#fff" stroke="#4a3028" stroke-width="2"/><ellipse cx="242" cy="181" rx="16" ry="22" fill="#fff" stroke="#4a3028" stroke-width="2"/><ellipse cx="159" cy="184" rx="10" ry="15" fill="#665c9c"/><ellipse cx="243" cy="184" rx="10" ry="15" fill="#665c9c"/><circle cx="164" cy="174" r="6" fill="#fff"/><circle cx="248" cy="174" r="6" fill="#fff"/></g>`;
- else if(pixel) eyes=`<g fill="#3f302a"><rect x="146" y="171" width="20" height="22"/><rect x="234" y="171" width="20" height="22"/></g><g fill="#fff"><rect x="151" y="174" width="6" height="6"/><rect x="239" y="174" width="6" height="6"/></g>`;
- else eyes=`<g fill="#4a3028"><ellipse cx="158" cy="181" rx="11" ry="15"/><ellipse cx="242" cy="181" rx="11" ry="15"/></g><g fill="#fff"><circle cx="161" cy="175" r="4"/><circle cx="245" cy="175" r="4"/></g>`;
- let blush=`<ellipse cx="126" cy="221" rx="20" ry="12" fill="#f39ca9" opacity=".55"/><ellipse cx="274" cy="221" rx="20" ry="12" fill="#f39ca9" opacity=".55"/>`;
- let mouth=c.expression==='happy'?`<path d="M185 218 Q200 238 215 218" fill="#b65369" stroke="#5b3a35" stroke-width="3" stroke-linecap="round"/>`:c.expression==='smile'?`<path d="M186 220 Q200 233 214 220" fill="none" stroke="#5b3a35" stroke-width="4" stroke-linecap="round"/>`:c.expression==='surprised'?`<ellipse cx="200" cy="224" rx="9" ry="12" fill="#b65369"/>`:c.expression==='sad'?`<path d="M184 231 Q200 214 216 231" fill="none" stroke="#5b3a35" stroke-width="4" stroke-linecap="round"/>`:`<path d="M188 222 L212 222" stroke="#5b3a35" stroke-width="4" stroke-linecap="round"/>`;
- let snout=`<ellipse cx="200" cy="213" rx="24" ry="18" fill="${light}" opacity=".92"/><path d="M194 211 Q200 206 206 211 Q200 218 194 211Z" fill="#54362f"/>`;
+ if(c.eyes==='wink') eyes=`<path d="M137 181 Q155 166 174 181" fill="none" stroke="#4b3028" stroke-width="7" stroke-linecap="round"/><circle cx="244" cy="178" r="11" fill="#4b3028"/>`;
+ else if(c.eyes==='soft') eyes=`<path d="M136 181 Q155 166 175 181 M225 181 Q245 166 264 181" fill="none" stroke="#4b3028" stroke-width="6" stroke-linecap="round"/>`;
+ else if(c.style==='anime') eyes=`<g><ellipse cx="155" cy="180" rx="15" ry="21" fill="#fff" stroke="#4b3028" stroke-width="2"/><ellipse cx="245" cy="180" rx="15" ry="21" fill="#fff" stroke="#4b3028" stroke-width="2"/><ellipse cx="156" cy="183" rx="10" ry="15" fill="#655d9b"/><ellipse cx="246" cy="183" rx="10" ry="15" fill="#655d9b"/><circle cx="160" cy="172" r="5" fill="#fff"/><circle cx="250" cy="172" r="5" fill="#fff"/></g>`;
+ else if(pixel) eyes=`<g fill="#4b3028"><rect x="145" y="169" width="18" height="20"/><rect x="237" y="169" width="18" height="20"/></g><g fill="#fff"><rect x="150" y="172" width="6" height="6"/><rect x="242" y="172" width="6" height="6"/></g>`;
+ else eyes=`<g fill="#4b3028"><circle cx="155" cy="180" r="10.5"/><circle cx="245" cy="180" r="10.5"/></g><g fill="#fff"><circle cx="158" cy="176" r="3.6"/><circle cx="248" cy="176" r="3.6"/></g>`;
+ const cheek=bubu?'#f3a0a5':'#f6c26d';
+ let blush=`<ellipse cx="117" cy="222" rx="20" ry="15" fill="${cheek}" opacity=".72"/><ellipse cx="283" cy="222" rx="20" ry="15" fill="${cheek}" opacity=".72"/>`;
+ let mouth=c.expression==='happy'?`<path d="M188 211 Q200 222 212 211 Q212 232 200 234 Q188 232 188 211Z" fill="#d96c73" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>`:
+  c.expression==='smile'?`<path d="M184 215 Q190 208 196 215 Q200 220 204 215 Q210 208 216 215" fill="none" stroke="#4b3028" stroke-width="4.5" stroke-linecap="round"/>`:
+  c.expression==='surprised'?`<ellipse cx="200" cy="220" rx="8" ry="12" fill="#d96c73" stroke="${outline}" stroke-width="2.5"/>`:
+  c.expression==='sad'?`<path d="M185 226 Q200 210 215 226" fill="none" stroke="#4b3028" stroke-width="4.5" stroke-linecap="round"/>`:
+  `<path d="M188 218 L212 218" stroke="#4b3028" stroke-width="4.5" stroke-linecap="round"/>`;
  let hair='';
  if(c.hairStyle!=='none'){
-   const hc=c.hair||'#54362f';
-   hair=`<path d="M103 157 Q105 78 200 78 Q295 78 297 157 Q267 129 236 141 Q198 124 165 142 Q132 129 103 157Z" fill="${hc}" stroke="${outline}" stroke-width="${sw}"/>`;
-   if(c.hairStyle==='curly') hair=`<g fill="${hc}" stroke="${outline}" stroke-width="${sw}"><circle cx="128" cy="122" r="25"/><circle cx="165" cy="96" r="27"/><circle cx="203" cy="92" r="27"/><circle cx="241" cy="98" r="27"/><circle cx="273" cy="125" r="24"/></g>`;
-   if(c.hairStyle==='spiky') hair=`<path d="M106 153 L116 91 L159 123 L176 70 L205 117 L242 74 L248 124 L286 94 L295 156 Q244 128 200 139 Q153 127 106 153Z" fill="${hc}" stroke="${outline}" stroke-width="${sw}"/>`;
+  const hc=c.hair||'#56382b';
+  if(c.hairStyle==='curly') hair=`<g fill="${hc}" stroke="${outline}" stroke-width="${sw}"><circle cx="117" cy="113" r="22"/><circle cx="151" cy="78" r="24"/><circle cx="200" cy="70" r="24"/><circle cx="249" cy="78" r="24"/><circle cx="283" cy="113" r="22"/></g>`;
+  else if(c.hairStyle==='spiky') hair=`<path d="M84 155 L105 82 L151 111 L174 58 L204 108 L246 62 L250 112 L294 82 L318 155 Q260 124 200 139 Q140 124 84 155Z" fill="${hc}" stroke="${outline}" stroke-width="${sw}"/>`;
+  else hair=`<path d="M84 154 Q83 69 200 62 Q317 69 316 154 Q267 125 235 137 Q200 121 165 137 Q125 124 84 154Z" fill="${hc}" stroke="${outline}" stroke-width="${sw}"/>`;
  }
  let accessory='';
  switch(c.accessory){
-  case 'bow': accessory=`<g stroke="${outline}" stroke-width="3"><path d="M232 93 Q258 58 276 91 Q260 116 232 93Z" fill="#f18bb5"/><path d="M232 93 Q205 61 190 90 Q205 116 232 93Z" fill="#f18bb5"/><circle cx="232" cy="93" r="7" fill="#ffd4e4"/></g>`;break;
-  case 'glasses': accessory=`<g fill="none" stroke="#51425b" stroke-width="5"><circle cx="158" cy="181" r="22"/><circle cx="242" cy="181" r="22"/><path d="M180 181 L220 181"/></g>`;break;
-  case 'crown': accessory=`<path d="M147 113 L159 69 L188 95 L201 53 L218 95 L246 69 L258 115Z" fill="#f4c85d" stroke="${outline}" stroke-width="4"/><circle cx="201" cy="85" r="6" fill="#f18bb5"/>`;break;
-  case 'headphones': accessory=`<path d="M94 178 Q91 78 200 70 Q309 78 306 178" fill="none" stroke="#8c7be8" stroke-width="15"/><rect x="88" y="158" width="23" height="48" rx="10" fill="#8c7be8"/><rect x="289" y="158" width="23" height="48" rx="10" fill="#8c7be8"/>`;break;
-  case 'halo': accessory=`<ellipse cx="200" cy="40" rx="47" ry="12" fill="none" stroke="#e8bf59" stroke-width="7"/>`;break;
-  case 'flower': accessory=`<g transform="translate(263 104)"><circle cy="-12" r="10" fill="#f3a5c1"/><circle cx="12" r="10" fill="#f3a5c1"/><circle cy="12" r="10" fill="#f3a5c1"/><circle cx="-12" r="10" fill="#f3a5c1"/><circle r="8" fill="#f6d66e"/></g>`;break;
-  case 'cap': accessory=`<path d="M112 137 Q121 75 200 75 Q279 75 288 137 Q204 113 112 137Z" fill="#6d9cbd" stroke="${outline}" stroke-width="4"/><path d="M200 130 Q251 129 294 151 Q239 166 200 143Z" fill="#6d9cbd" stroke="${outline}" stroke-width="4"/>`;break;
+  case 'bow': accessory=`<g stroke="${outline}" stroke-width="3"><path d="M245 82 Q275 48 291 83 Q271 111 245 82Z" fill="#f18bb5"/><path d="M245 82 Q217 50 200 80 Q218 108 245 82Z" fill="#f18bb5"/><circle cx="245" cy="82" r="7" fill="#ffd4e4"/></g>`;break;
+  case 'glasses': accessory=`<g fill="none" stroke="#51425b" stroke-width="5"><circle cx="155" cy="180" r="22"/><circle cx="245" cy="180" r="22"/><path d="M177 180 L223 180"/></g>`;break;
+  case 'crown': accessory=`<path d="M145 91 L158 52 L188 77 L201 38 L218 77 L247 52 L260 94Z" fill="#f4c85d" stroke="${outline}" stroke-width="4"/><circle cx="201" cy="69" r="6" fill="#f18bb5"/>`;break;
+  case 'headphones': accessory=`<path d="M79 178 Q77 63 200 58 Q323 63 321 178" fill="none" stroke="#8c7be8" stroke-width="14"/><rect x="72" y="157" width="24" height="47" rx="10" fill="#8c7be8"/><rect x="304" y="157" width="24" height="47" rx="10" fill="#8c7be8"/>`;break;
+  case 'halo': accessory=`<ellipse cx="200" cy="36" rx="48" ry="12" fill="none" stroke="#e8bf59" stroke-width="7"/>`;break;
+  case 'flower': accessory=`<g transform="translate(274 92)"><circle cy="-12" r="10" fill="#f3a5c1"/><circle cx="12" r="10" fill="#f3a5c1"/><circle cy="12" r="10" fill="#f3a5c1"/><circle cx="-12" r="10" fill="#f3a5c1"/><circle r="8" fill="#f6d66e"/></g>`;break;
+  case 'cap': accessory=`<path d="M91 139 Q103 63 200 62 Q297 63 309 139 Q204 111 91 139Z" fill="#6d9cbd" stroke="${outline}" stroke-width="4"/><path d="M200 132 Q255 129 315 154 Q247 171 200 145Z" fill="#6d9cbd" stroke="${outline}" stroke-width="4"/>`;break;
  }
- let extra=c.style==='comic'?`<path d="M66 98 L45 72 M332 98 L352 72" stroke="#f0b84e" stroke-width="7" stroke-linecap="round"/>`:c.style==='fantasy'?`<g fill="#f6d778"><path d="M62 206 l7 -16 l7 16 l16 7 l-16 7 l-7 16 l-7 -16 l-16 -7Z"/><path d="M322 250 l6 -14 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6Z"/></g>`:'';
- let svg=`<g>${extra}${legs}${arms}${body}${outfit}${ears}${head}${eyes}${blush}${snout}${mouth}${hair}${accessory}</g>`;
- if(pixel)svg=`<g shape-rendering="crispEdges">${svg}</g>`;
+ let extra=c.style==='comic'?`<path d="M55 100 L35 74 M345 100 L365 74" stroke="#f0b84e" stroke-width="7" stroke-linecap="round"/>`:c.style==='fantasy'?`<g fill="#f6d778"><path d="M50 220 l7 -16 l7 16 l16 7 l-16 7 l-7 16 l-7 -16 l-16 -7Z"/><path d="M330 250 l6 -14 l6 14 l14 6 l-14 6 l-6 14 l-6 -14 l-14 -6Z"/></g>`:'';
+ let svg=`<g>${extra}${legs}${arms}${body}${outfit}${ears}${head}${eyes}${blush}${mouth}${hair}${accessory}</g>`;
+ if(c.style==='minimal') svg=svg.replaceAll(`stroke-width="${sw}"`,'stroke-width="2.7"');
+ if(pixel) svg=`<g shape-rendering="crispEdges">${svg}</g>`;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="800" height="1000">${svg}</svg>`;
 }
 function svgCharacter(c){
@@ -194,7 +203,8 @@ function render(){
  $('duoPreview').hidden=!duo;
  if(!duo) $('characterSvg').innerHTML=svgCharacter(character).replace(/^<svg[^>]*>|<\/svg>$/g,'');
  $('stageBg').style.background=backgrounds[character.background]||backgrounds.lavender;
- $('stageStyle').textContent=duo?'BUBU & DUDU':((styleNames[character.style]||'Kawaii').toUpperCase()+' STYLE'+(character.base==='bubu'?' · BUBU':character.base==='dudu'?' · DUDU':''));
+ $('stageStyle').textContent=duo?'BUBU & DUDU':(character.originalLook?(character.base==='bubu'?'ORIGINAL LOOK · BUBU':'ORIGINAL LOOK · DUDU'):((styleNames[character.style]||'Kawaii').toUpperCase()+' STYLE'+(character.base==='bubu'?' · BUBU':character.base==='dudu'?' · DUDU':'')));
+ $('characterSvg').classList.toggle('bear-preview',character.base==='bubu'||character.base==='dudu');
  $('previewName').textContent=character.name||'Unnamed';$('previewMeta').textContent=duo?'Best friends · Together':((styleNames[character.style]||'Kawaii')+' · '+character.personality);
  $('characterName').value=character.name;
  $('characterName').disabled=duo;
@@ -208,18 +218,18 @@ function optionButtons(key,values,icons){return `<div class="option-grid">${valu
 function renderControls(){let html='';
  if(character.base==='duo'){ $('controlContent').innerHTML='<div class="duo-note"><strong>Meet Bubu & Dudu!</strong><br>They are together in the preview. Choose <b>Bubu</b> or <b>Dudu</b> from Featured Characters to edit their fur, face, outfit, accessories, and art style separately.</div>';document.querySelectorAll('.tab').forEach(t=>t.disabled=true);return;}
  document.querySelectorAll('.tab').forEach(t=>t.disabled=false);
- if(activeTab==='appearance')html=`<div class="control"><div class="control-head"><label>${character.base==='bubu'||character.base==='dudu'?'FUR COLOR':'SKIN TONE'}</label><span>Choose a shade</span></div>${swatches(character.base==='bubu'||character.base==='dudu'?['#fff7f2','#f2e5d8','#c98e63','#b77a53','#e6bd99','#8d5d43']:skinOptions,'skin')}</div><div class="control"><div class="control-head"><label>EYE STYLE</label><span>Expression starts here</span></div>${optionButtons('eyes',['sparkle','round','wink','soft'],['✦','◉','😉','⌒'])}</div><div class="control"><div class="control-head"><label>FACIAL EXPRESSION</label></div>${optionButtons('expression',['happy','smile','surprised','sad','calm'],['☺','◡','○','☹','—'])}</div><div class="control"><div class="control-head"><label>PERSONALITY</label></div><select class="select-input" id="personalitySelect">${['Dreamer','Adventurer','Artist','Best friend','Mischief maker','Royal soul','Quiet thinker'].map(x=>`<option ${character.personality===x?'selected':''}>${x}</option>`).join('')}</select></div>`;
+ if(activeTab==='appearance')html=`<div class="control"><div class="control-head"><label>${character.base==='bubu'||character.base==='dudu'?'FUR COLOR':'SKIN TONE'}</label><span>Choose a shade</span></div>${swatches(character.base==='bubu'||character.base==='dudu'?['#fff8f4','#f2e5d8','#d99c6d','#b77a53','#e6bd99','#8d5d43']:skinOptions,'skin')}</div><div class="control"><div class="control-head"><label>EYE STYLE</label><span>Expression starts here</span></div>${optionButtons('eyes',['sparkle','round','wink','soft'],['✦','◉','😉','⌒'])}</div><div class="control"><div class="control-head"><label>FACIAL EXPRESSION</label></div>${optionButtons('expression',['happy','smile','surprised','sad','calm'],['☺','◡','○','☹','—'])}</div><div class="control"><div class="control-head"><label>PERSONALITY</label></div><select class="select-input" id="personalitySelect">${['Dreamer','Adventurer','Artist','Best friend','Mischief maker','Royal soul','Quiet thinker'].map(x=>`<option ${character.personality===x?'selected':''}>${x}</option>`).join('')}</select></div>`;
  if(activeTab==='hair')html=`<div class="control"><div class="control-head"><label>HAIRSTYLE</label><span>Pick a silhouette</span></div>${optionButtons('hairStyle',hairStyles,['○','〰','◒','✦','❋','♧','⌁'])}</div><div class="control"><div class="control-head"><label>HAIR COLOR</label><span>8 studio shades</span></div>${swatches(hairOptions,'hair')}</div><div class="control"><div class="control-head"><label>CUSTOM HAIR COLOR</label></div><input class="color-input" type="color" id="hairPicker" value="${character.hair}"></div>`;
  if(activeTab==='outfit')html=`<div class="control"><div class="control-head"><label>OUTFIT TYPE</label><span>Dress your avatar</span></div>${optionButtons('outfit',outfitOptions,['♧','▱','♢','▤','✧','▰'])}</div><div class="control"><div class="control-head"><label>OUTFIT COLOR</label><span>Make it pop</span></div><div class="mini-row">${['#a58cf0','#f18bb5','#83c9bd','#f2bd65','#6f91cf','#e47d69','#34334e','#f1eee7'].map(v=>`<button class="swatch ${character.outfitColor===v?'active':''}" data-key="outfitColor" data-value="${v}" style="background:${v}"></button>`).join('')}</div><input class="color-input" style="margin-top:10px" type="color" id="outfitPicker" value="${character.outfitColor}"></div>`;
  if(activeTab==='extras')html=`<div class="control"><div class="control-head"><label>ACCESSORIES</label><span>Little details, big energy</span></div>${optionButtons('accessory',accessoryOptions,['○','🎀','◉','♛','♫','☼','✿','⌂'])}</div><div class="control"><div class="control-head"><label>SCENE BACKGROUND</label></div><div class="option-grid">${Object.keys(backgrounds).map((v,i)=>`<button class="option ${character.background===v?'active':''}" data-key="background" data-value="${v}"><b>${['☁','🍑','🌿','☀','☾','✧'][i]}</b>${v}</button>`).join('')}</div></div>`;
  $('controlContent').innerHTML=html;
- $('controlContent').querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>{character[b.dataset.key]=b.dataset.value;render();renderControls()}));
+ $('controlContent').querySelectorAll('[data-key]').forEach(b=>b.addEventListener('click',()=>{character[b.dataset.key]=b.dataset.value;character.originalLook=false;render();renderControls()}));
  const p=$('personalitySelect');if(p)p.addEventListener('change',()=>{character.personality=p.value;render()});
- const hp=$('hairPicker');if(hp)hp.addEventListener('input',()=>{character.hair=hp.value;render()});
- const op=$('outfitPicker');if(op)op.addEventListener('input',()=>{character.outfitColor=op.value;render()});
+ const hp=$('hairPicker');if(hp)hp.addEventListener('input',()=>{character.hair=hp.value;character.originalLook=false;render()});
+ const op=$('outfitPicker');if(op)op.addEventListener('input',()=>{character.outfitColor=op.value;character.originalLook=false;render()});
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2100)}
-function setStyle(style){character.style=style;render();}
+function setStyle(style){character.style=style;character.originalLook=false;render();}
 function updateSaved(){localStorage.setItem('mixform-saved',JSON.stringify(saved));$('savedCount').textContent=`${saved.length} character${saved.length===1?'':'s'} saved`;$('savedSubtitle').textContent=saved.length?`${saved.length} creation${saved.length===1?'':'s'} in your collection`:'Your studio collection';renderSaved()}
 function renderSaved(){const host=$('savedList');if(!saved.length){host.innerHTML='<div class="empty-saved">No saved characters yet. Save your first creation to see it here.</div>';return;}host.innerHTML=saved.map((s,i)=>`<button class="saved-card" data-load="${i}"><div class="saved-thumb" style="background:${backgrounds[s.background]||backgrounds.lavender}">${styleEmoji(s)}</div><strong>${escapeXml(s.name||'Unnamed')}</strong><small>${s.base==='bubu'?'Bubu':s.base==='dudu'?'Dudu':s.base==='duo'?'Bubu & Dudu':(styleNames[s.style]||'Kawaii')}</small></button>`).join('');host.querySelectorAll('[data-load]').forEach(b=>b.addEventListener('click',()=>loadSaved(+b.dataset.load)))}
 function styleEmoji(s){if(s.base==='bubu')return '🐼';if(s.base==='dudu')return '🐻';if(s.base==='duo')return '💞';return ({kawaii:'🐻',anime:'🌸',pixel:'👾',fantasy:'🧝',comic:'🦸',minimal:'🙂'})[s.style]||'✦'}
@@ -238,7 +248,7 @@ $('styleGrid').addEventListener('click',e=>{const b=e.target.closest('[data-styl
 $('editTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;activeTab=b.dataset.tab;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));renderControls()});
 $('backgroundSelect').addEventListener('change',e=>{character.background=e.target.value;render();renderControls()});
 $('saveBtn').addEventListener('click',saveCharacter);$('saveBtn2').addEventListener('click',saveCharacter);$('resetBtn').addEventListener('click',resetCharacter);$('randomBtn').addEventListener('click',randomize);$('newBtn').addEventListener('click',()=>{character={...defaults,name:'New character',base:'custom'};render();renderControls();toast('A fresh canvas is ready')});$('duplicateBtn').addEventListener('click',()=>{character={...character,name:(character.name||'Character')+' Copy'};render();toast('Duplicate created — save it to keep both')});$('exportBtn').addEventListener('click',exportPng);$('downloadJsonBtn').addEventListener('click',exportJson);$('galleryBtn').addEventListener('click',openGallery);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',e=>{if(e.target.files[0])importCharacter(e.target.files[0]);e.target.value=''});
-document.querySelectorAll('[data-pose]').forEach(b=>b.addEventListener('click',()=>{character.pose=b.dataset.pose;const svg=$('characterSvg');svg.classList.remove('pose-bounce','pose-wave','pose-spin');void svg.offsetWidth;if(character.pose!=='stand')svg.classList.add('pose-'+character.pose);document.querySelectorAll('[data-pose]').forEach(x=>x.classList.toggle('active',x===b))}));
+document.querySelectorAll('[data-pose]').forEach(b=>b.addEventListener('click',()=>{character.pose=b.dataset.pose;character.originalLook=false;const svg=$('characterSvg');svg.classList.remove('pose-bounce','pose-wave','pose-spin');void svg.offsetWidth;if(character.pose!=='stand')svg.classList.add('pose-'+character.pose);document.querySelectorAll('[data-pose]').forEach(x=>x.classList.toggle('active',x===b))}));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$ (b.dataset.close).classList.remove('open')));$('galleryModal').addEventListener('click',e=>{if(e.target===$('galleryModal'))$('galleryModal').classList.remove('open')});
 try{saved=JSON.parse(localStorage.getItem('mixform-saved')||'[]');if(!Array.isArray(saved))saved=[]}catch(e){saved=[]}render();renderControls();updateSaved();
 </script>

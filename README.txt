@@ -1,4 +1,4 @@
-MIXFORM — CHARACTER ATELIER v1.1.0
+MIXFORM — CHARACTER ATELIER v1.2.0
 
 A standalone, responsive character creator web app with Bubu and Dudu included as featured editable bear presets.
 
@@ -11,8 +11,9 @@ HOW TO USE
 6. Save characters in this browser or export PNG/SVG/JSON files.
 
 FEATURES
-- Bubu (white bear) and Dudu (brown bear) editable character presets.
-- Original transparent Bubu & Dudu duo artwork included for the together preview.
+- Bubu (white bear) and Dudu (brown bear) are the default studio characters.
+- Their signature fur colors, rounded bear faces, small ears, cheeks, expressions, and classic denim-overall look are preserved as the starting appearance.
+- Original transparent Bubu & Dudu duo artwork is included for the together preview.
 - Six art styles: Kawaii, Anime, Pixel, Fantasy, Comic, and Minimal.
 - Fur/skin tones, eye styles, facial expressions, hairstyles, outfits, colors, and accessories.
 - Save, load, duplicate, reset, gallery, and JSON import/export.
@@ -23,4 +24,4 @@ PRIVACY
 The app runs locally in your browser. Saved characters are stored in browser localStorage. No account or server is required.
 
 NOTE
-The Bubu and Dudu individual previews are editable vector interpretations inspired by the supplied character artwork. The “See them together” preview uses the original paired transparent artwork.
+The individual Bubu and Dudu previews are editable vector interpretations based on the supplied character artwork, with their recognizable original design used as the default. The “See them together” preview uses the original paired transparent artwork. Changing a visual control unlocks the customized version; Reset restores the original preset.
